@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import Time from '../../components/Time.astro';
+import Layout from '../../layouts/Layout.astro';
+import { sections } from '../../sections';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const notes = await getCollection('notes');
+  return Object.entries(sections).map(([key, section]) => ({
+    params: { section: section.slug },
+    props: {
+      section,
+      posts: posts
+        .filter((post) => post.data.category === key)
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+      notes: key === 'notes' ? notes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()) : [],
+    },
+  }));
+}
+
+const { section, posts, notes } = Astro.props;
+---
+
+<Layout title={section.title}>
+  <h1>{section.title}</h1>
+  {
+    posts.length > 0 && (
+      <ul>
+        {posts.map((post) => (
+          <li>
+            <h3>
+              <a href={`/${section.slug}/${post.id}/`}>{post.data.title}</a>
+            </h3>
+            <br />
+            <Time date={post.data.date} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    notes.map(async (note) => {
+      const { Content } = await render(note);
+      return (
+        <article id={note.id}>
+          <Time date={note.data.date} />
+          <Content />
+        </article>
+      );
+    })
+  }
+</Layout>

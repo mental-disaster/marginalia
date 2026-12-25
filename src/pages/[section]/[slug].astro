@@ -1,0 +1,52 @@
+---
+import { getCollection, render } from 'astro:content';
+import Time from '../../components/Time.astro';
+import Layout from '../../layouts/Layout.astro';
+import { sections } from '../../sections';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { section: sections[post.data.category].slug, slug: post.id },
+    props: {
+      post,
+      series: posts
+        .filter(
+          (other) =>
+            post.data.series && other.data.series === post.data.series && other.data.category === post.data.category,
+        )
+        .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf()),
+    },
+  }));
+}
+
+const { post, series } = Astro.props;
+const section = sections[post.data.category];
+const { Content } = await render(post);
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+  <article>
+    <h1>{post.data.title}</h1>
+    <Time date={post.data.date} />
+    {
+      series.length > 0 && (
+        <nav>
+          <strong>{post.data.series}</strong>
+          <ol>
+            {series.map((other) => (
+              <li>
+                {other.id === post.id ? (
+                  other.data.title
+                ) : (
+                  <a href={`/${section.slug}/${other.id}/`}>{other.data.title}</a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <Content />
+  </article>
+</Layout>

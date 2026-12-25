@@ -1,0 +1,31 @@
+---
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  body {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1rem;
+    line-height: 1.7;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

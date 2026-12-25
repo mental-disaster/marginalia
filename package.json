@@ -1,0 +1,19 @@
+{
+  "name": "marginalia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "deploy": "astro build && wrangler deploy",
+    "note": "node scripts/note.mjs"
+  },
+  "packageManager": "pnpm@10.28.2",
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
