@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Time from '../../components/Time.astro';
 import Layout from '../../layouts/Layout.astro';
 import { sections } from '../../sections';
@@ -26,6 +27,7 @@ const { Content } = await render(post);
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
+  <Breadcrumbs section={section} />
   <article>
     <h1>{post.data.title}</h1>
     <Time date={post.data.date} />
@@ -49,4 +51,24 @@ const { Content } = await render(post);
     }
     <Content />
   </article>
+  <footer>
+    <a href={`/${section.slug}/`}><span aria-hidden="true">←</span> {section.title} 목록으로 돌아가기</a>
+  </footer>
 </Layout>
+
+<style>
+  footer {
+    margin-top: 2.5rem;
+    border-top: 1px solid #ddd;
+  }
+
+  footer a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 3.5rem;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+  }
+</style>
