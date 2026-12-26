@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "deploy": "astro build && wrangler deploy",
-    "note": "node scripts/note.mjs"
+    "note": "node scripts/note.mjs",
+    "post": "node scripts/post.mjs"
   },
   "packageManager": "pnpm@10.28.2",
   "dependencies": {
