@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import Time from '../../components/Time.astro';
 import Layout from '../../layouts/Layout.astro';
 import { sections } from '../../sections';
@@ -41,8 +43,11 @@ const { section, posts, notes } = Astro.props;
   {
     notes.map(async (note) => {
       const { Content } = await render(note);
+      // Quicksave checks the Git blob ID to distinguish a deployed edit from an older page.
+      const bytes = await readFile(note.filePath!);
+      const revision = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
       return (
-        <article id={note.id}>
+        <article id={note.id} data-note-sha={revision}>
           <Time date={note.data.date} />
           <Content />
         </article>
